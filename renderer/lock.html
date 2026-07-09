@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;">
+  <title>FocusLock — Locked</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #18181f;
+      --border: #2a2a38;
+      --accent: #7c5cfc;
+      --accent2: #fc5c7d;
+      --success: #4ecca3;
+      --danger: #fc5c5c;
+      --text: #e8e8f0;
+      --muted: #6b6b82;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(124, 92, 252, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+      50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+    }
+
+    .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.25;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.25; }
+      90% { opacity: 0.25; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .clock {
+      position: fixed;
+      top: 2rem;
+      right: 2.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem;
+      color: var(--muted);
+      z-index: 10;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .timer-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .progress-ring {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring circle {
+      fill: none;
+      stroke-width: 6;
+    }
+
+    .progress-ring .bg-ring { stroke: var(--border); }
+    .progress-ring .fg-ring {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear;
+      filter: drop-shadow(0 0 8px rgba(124, 92, 252, 0.5));
+    }
+
+    .timer-display {
+      font-family: 'Space Mono', monospace;
+      font-size: 4.5rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 40px rgba(124, 92, 252, 0.3);
+    }
+
+    .task-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.6rem 1.5rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 500px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-pill span { color: var(--accent); }
+
+    .quote-box {
+      max-width: 600px;
+      text-align: center;
+      padding: 0 2rem;
+      min-height: 80px;
+      transition: opacity 0.5s;
+    }
+
+    .quote-text {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    .quote-author {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .warning-text {
+      position: fixed;
+      bottom: 2.5rem;
+      font-size: 0.9rem;
+      color: var(--accent2);
+      z-index: 10;
+      opacity: 0.8;
+    }
+
+    .blur-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(252, 92, 92, 0.85);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s;
+    }
+
+    .blur-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .blur-overlay p {
+      font-size: 2rem;
+      font-weight: 700;
+      color: white;
+      text-align: center;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+
+    .lock-label {
+      position: fixed;
+      top: 2rem;
+      left: 2.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="lock-label">🔒 Focus Mode Active</div>
+  <div class="clock" id="clock">00:00</div>
+
+  <div class="main-content">
+    <div class="timer-container">
+      <svg class="progress-ring" width="320" height="320" viewBox="0 0 320 320">
+        <circle class="bg-ring" cx="160" cy="160" r="150"/>
+        <circle class="fg-ring" id="progressCircle" cx="160" cy="160" r="150"/>
+      </svg>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+    </div>
+
+    <div class="task-pill" id="taskPill">📌 <span id="taskName">ফোকাস সেশন</span></div>
+
+    <div class="quote-box">
+      <p class="quote-text" id="quoteText"></p>
+      <p class="quote-author" id="quoteAuthor"></p>
+    </div>
+  </div>
+
+  <p class="warning-text">🔁 Restart ছাড়া বের হওয়া যাবে না</p>
+
+  <div class="blur-overlay" id="blurOverlay">
+    <p>⚠️ ফোকাস ভাঙো না!<br>স্ক্রিনে ফিরে আসো</p>
+  </div>
+
+  <div style="
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: rgba(255,255,255,0.18);
+    text-align: center;
+    user-select: none;
+    pointer-events: none;
+  ">
+    জরুরি প্রয়োজনে: Power button ৫ সেকেন্ড চেপে ধরুন → Restart → সব কিছু স্বাভাবিক
+  </div>
+
+  <script>
+    document.addEventListener('keydown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }, true);
+
+    document.addEventListener('keyup', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }, true);
+
+    document.addEventListener('keypress', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    }, true);
+
+    document.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      return false;
+    });
+
+    const QUOTES = [
+      { text: 'বিজয়ী তারা নয় যারা কখনো ব্যর্থ হয় না, বরং তারা যারা কখনো হাল ছাড়ে না।', author: 'নেলসন ম্যান্ডেলা' },
+      { text: 'মনোযোগ হলো বিরল ও মূল্যবান একটি সম্পদ। তুমি যেখানে মনোযোগ দাও, সেখানেই তোমার জীবন তৈরি হয়।', author: 'William James' },
+      { text: 'একটি ছোট্ট পদক্ষেপ প্রতিদিন — সময়ের সাথে বিশাল পরিবর্তন আনে।', author: 'Lao Tzu' },
+      { text: 'কাজ শুরু করাই সবচেয়ে কঠিন। একবার শুরু করলে গতি নিজেই তোমাকে এগিয়ে নেবে।', author: 'Unknown' },
+      { text: 'তুমি যা করতে পারো বা স্বপ্ন দেখো — তা শুরু করো। সাহসিকতার মধ্যে প্রতিভা, শক্তি এবং জাদু আছে।', author: 'Goethe' },
+      { text: 'ডিসিপ্লিন হলো অনুপ্রেরণা ও লক্ষ্যের মধ্যের সেতু।', author: 'Jim Rohn' },
+      { text: 'সফলতা প্রতিদিনের ছোট ছোট প্রচেষ্টার সমষ্টি, বারবার পুনরাবৃত্তি।', author: 'Robert Collier' }
+    ];
+
+    let totalSeconds = 0;
+    let remainingSeconds = 0;
+    let warned30 = false;
+    let quoteIndex = 0;
+    const circumference = 2 * Math.PI * 150;
+
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        container.appendChild(p);
+      }
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock').textContent = h + ':' + m;
+    }
+
+    function updateProgress() {
+      const circle = document.getElementById('progressCircle');
+      circle.style.strokeDasharray = circumference;
+      const progress = remainingSeconds / totalSeconds;
+      circle.style.strokeDashoffset = circumference * (1 - progress);
+    }
+
+    function showQuote(index) {
+      const quote = QUOTES[index % QUOTES.length];
+      const textEl = document.getElementById('quoteText');
+      const authorEl = document.getElementById('quoteAuthor');
+      textEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = '"' + quote.text + '"';
+        authorEl.textContent = '— ' + quote.author;
+        textEl.style.opacity = '1';
+      }, 300);
+    }
+
+    function playWarning30Sound() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [800, 800, 1000].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.15);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.2);
+        osc.stop(ctx.currentTime + i * 0.2 + 0.15);
+      });
+    }
+
+    function playBlurBuzz() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 200;
+      gain.gain.setValueAtTime(0.4, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    }
+
+    function flashBlurWarning() {
+      const overlay = document.getElementById('blurOverlay');
+      overlay.classList.add('active');
+      playBlurBuzz();
+      setTimeout(() => overlay.classList.remove('active'), 1000);
+    }
+
+    window.focusAPI.onBlurWarning(() => flashBlurWarning());
+
+    async function init() {
+      createParticles();
+      const session = await window.focusAPI.getSessionData();
+
+      if (!session.sessionActive || !session.sessionStartTime) {
+        await window.focusAPI.resetSession();
+        return;
+      }
+
+      totalSeconds = session.sessionDuration * 60;
+      const elapsed = Math.floor((Date.now() - session.sessionStartTime) / 1000);
+      remainingSeconds = Math.max(0, totalSeconds - elapsed);
+
+      document.getElementById('taskName').textContent = session.taskName || 'ফোকাস সেশন';
+
+      const circle = document.getElementById('progressCircle');
+      circle.style.strokeDasharray = circumference;
+      circle.style.strokeDashoffset = circumference;
+
+      showQuote(0);
+      updateClock();
+      updateProgress();
+      document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+
+      setInterval(updateClock, 1000);
+
+      setInterval(() => {
+        quoteIndex++;
+        showQuote(quoteIndex);
+      }, 60000);
+
+      const tick = setInterval(async () => {
+        remainingSeconds--;
+        document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds);
+        updateProgress();
+
+        if (remainingSeconds === 30 && !warned30) {
+          warned30 = true;
+          playWarning30Sound();
+        }
+
+        if (remainingSeconds <= 0) {
+          clearInterval(tick);
+          await window.focusAPI.focusComplete();
+        }
+      }, 1000);
+    }
+
+    init();
+  </script>
+</body>
+</html>

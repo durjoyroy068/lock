@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com;">
+  <title>FocusLock — Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #18181f;
+      --border: #2a2a38;
+      --accent: #7c5cfc;
+      --accent2: #fc5c7d;
+      --success: #4ecca3;
+      --danger: #fc5c5c;
+      --text: #e8e8f0;
+      --muted: #6b6b82;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float linear infinite;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 0.3; }
+      90% { opacity: 0.3; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      padding: 2rem;
+    }
+
+    .broken-banner {
+      display: none;
+      background: rgba(252, 92, 92, 0.15);
+      border: 1px solid var(--danger);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      color: var(--danger);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      animation: pulse-banner 2s ease-in-out infinite;
+    }
+
+    .broken-banner.visible { display: block; }
+
+    @keyframes pulse-banner {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.75; }
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .logo h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+
+    .logo p {
+      color: var(--muted);
+      margin-top: 0.5rem;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .duration-selector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .duration-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .duration-btn:hover {
+      border-color: var(--accent);
+      background: rgba(124, 92, 252, 0.15);
+    }
+
+    .duration-display {
+      font-family: 'Space Mono', monospace;
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .duration-unit {
+      font-size: 1rem;
+      color: var(--muted);
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 400;
+    }
+
+    .presets {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .preset-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(124, 92, 252, 0.1);
+    }
+
+    .task-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+      margin-bottom: 1.25rem;
+    }
+
+    .task-input:focus { border-color: var(--accent); }
+    .task-input::placeholder { color: var(--muted); }
+
+    .warning-box {
+      background: rgba(252, 92, 124, 0.08);
+      border: 1px solid rgba(252, 92, 124, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--accent2);
+      line-height: 1.6;
+    }
+
+    .start-btn {
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #6344e0);
+      color: white;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.02em;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(124, 92, 252, 0.4);
+    }
+
+    .start-btn:active { transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <button type="button" id="close-btn" aria-label="Close" style="
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  ">✕</button>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <div class="broken-banner" id="brokenBanner">
+      ⚠️ আগের Session ভেঙে গেছে — তুমি নির্ধারিত সময় পূরণ করতে পারোনি।
+    </div>
+
+    <div class="logo">
+      <h1>FocusLock</h1>
+      <p>গভীর মনোযোগ, কোনো বাধা নেই</p>
+    </div>
+
+    <div class="card">
+      <p class="section-label">সময় নির্বাচন করো</p>
+
+      <div class="duration-selector">
+        <button class="duration-btn" id="decreaseBtn">−</button>
+        <div class="duration-display">
+          <span id="minutesDisplay">25</span>
+          <span class="duration-unit">মিনিট</span>
+        </div>
+        <button class="duration-btn" id="increaseBtn">+</button>
+      </div>
+
+      <div class="presets">
+        <button class="preset-btn" data-minutes="5">৫ মিনিট</button>
+        <button class="preset-btn" data-minutes="15">১৫ মিনিট</button>
+        <button class="preset-btn active" data-minutes="25">২৫ মিনিট</button>
+        <button class="preset-btn" data-minutes="45">৪৫ মিনিট</button>
+        <button class="preset-btn" data-minutes="60">৬০ মিনিট</button>
+      </div>
+
+      <p class="section-label">তোমার কাজ</p>
+      <input type="text" class="task-input" id="taskInput" placeholder="এই session-এ কী করবে?" maxlength="120">
+
+      <div class="warning-box">
+        ⚠️ সেশন শুরু হলে স্ক্রিন লক হয়ে যাবে। সময় শেষ না হওয়া পর্যন্ত বের হওয়ার একমাত্র উপায় — <strong>কম্পিউটার রিস্টার্ট</strong> করা।
+      </div>
+
+      <button class="start-btn" id="startBtn">Focus Session শুরু করো</button>
+    </div>
+  </div>
+
+  <script>
+    let minutes = 25;
+
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        container.appendChild(p);
+      }
+    }
+
+    function updateDisplay() {
+      document.getElementById('minutesDisplay').textContent = minutes;
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.minutes) === minutes);
+      });
+    }
+
+    function playStartSound() {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [440, 660].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + i * 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.15 + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.15);
+        osc.stop(ctx.currentTime + i * 0.15 + 0.4);
+      });
+    }
+
+    document.getElementById('decreaseBtn').addEventListener('click', () => {
+      if (minutes > 1) { minutes--; updateDisplay(); }
+    });
+
+    document.getElementById('increaseBtn').addEventListener('click', () => {
+      if (minutes < 120) { minutes++; updateDisplay(); }
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        minutes = parseInt(btn.dataset.minutes);
+        updateDisplay();
+      });
+    });
+
+    document.getElementById('startBtn').addEventListener('click', async () => {
+      const task = document.getElementById('taskInput').value.trim();
+      playStartSound();
+      await window.focusAPI.startFocus(minutes, task);
+    });
+
+    document.getElementById('close-btn').addEventListener('click', () => {
+      window.electronAPI.closeApp();
+    });
+
+    async function init() {
+      createParticles();
+      const session = await window.focusAPI.getSessionData();
+
+      if (session.sessionActive) {
+        document.getElementById('brokenBanner').classList.add('visible');
+        await window.focusAPI.clearBrokenSession();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
